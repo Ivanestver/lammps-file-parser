@@ -22,9 +22,9 @@ type AtomType struct {
 }
 
 type BondType struct {
-	BondID int
-	Sth1   float64
-	Sth2   float64
+	BondID   int
+	Strength float64
+	Length   float64
 }
 
 const (
@@ -72,7 +72,7 @@ type _MiddleAtom struct {
 }
 
 type _MiddleBond struct {
-	sth1, sth2 float64
+	strength, length float64
 }
 
 type _LammpsMetadata struct {
@@ -323,17 +323,17 @@ func (loader *LammpsLoader) loadBondTypes() error {
 			return fmt.Errorf("wrong line in the Bond Coeffs section (line number in there: %d)", bondTypeLineNumber+1)
 		}
 		number := parts[0]
-		sth1, err := strconv.ParseFloat(parts[1], 64)
+		strength, err := strconv.ParseFloat(parts[1], 64)
 		if err != nil {
 			return err
 		}
-		sth2, err := strconv.ParseFloat(parts[2], 64)
+		length, err := strconv.ParseFloat(parts[2], 64)
 		if err != nil {
 			return err
 		}
 		loader.bondTypes[number] = _MiddleBond{
-			sth1: sth1,
-			sth2: sth2,
+			strength: strength,
+			length:   length,
 		}
 	}
 
@@ -542,9 +542,9 @@ func (loader *LammpsLoader) constructLammpsStruct() error {
 	for bondTypeS := range loader.bondTypes {
 		if bondType, err := strconv.Atoi(bondTypeS); err == nil {
 			loader.builtGlobula.BondTypes[j] = BondType{
-				BondID: bondType,
-				Sth1:   loader.bondTypes[bondTypeS].sth1,
-				Sth2:   loader.bondTypes[bondTypeS].sth2,
+				BondID:   bondType,
+				Strength: loader.bondTypes[bondTypeS].strength,
+				Length:   loader.bondTypes[bondTypeS].length,
 			}
 		} else {
 			return err

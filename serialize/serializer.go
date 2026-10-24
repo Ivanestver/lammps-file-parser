@@ -182,8 +182,8 @@ func (serializer *_Serializer) serializeBondCoeffs() error {
 	for _, bondType := range serializer.lammpsStruct.BondTypes {
 		if _, err := serializer.writeLinef("%d %s %s",
 			bondType.BondID,
-			strconv.FormatFloat(bondType.Sth1, 'f', -1, 64),
-			strconv.FormatFloat(bondType.Sth2, 'f', -1, 64),
+			strconv.FormatFloat(bondType.Strength, 'f', -1, 64),
+			strconv.FormatFloat(bondType.Length, 'f', -1, 64),
 		); err != nil {
 			return err
 		}
