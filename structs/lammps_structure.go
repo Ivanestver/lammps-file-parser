@@ -31,7 +31,20 @@ const (
 	DimentionTypeX DimentionType = iota
 	DimentionTypeY
 	DimentionTypeZ
+	DimentionCount
 )
+
+const (
+	DimentionLowerValue int = iota
+	DimentionUpperValue
+	DimentionBorderCount
+)
+
+type Space [DimentionCount][DimentionBorderCount]float64
+
+func (space *Space) GetAxisLength(dimType DimentionType) float64 {
+	return (*space)[dimType][DimentionUpperValue] - (*space)[dimType][DimentionLowerValue]
+}
 
 type LammpsStruct struct {
 	FileName       string
@@ -41,7 +54,7 @@ type LammpsStruct struct {
 	Velocities     []Velocity
 	Bonds          []Bond
 	BondTypes      []BondType
-	SpaceDimention [3][2]float64
+	SpaceDimention Space
 }
 
 func NewLammpsStruct(atomsCount, pairIJCoeffsCount, velocitiesCount, bondsCount, atomsTypesCount, bondsTypesCount int) *LammpsStruct {
@@ -80,7 +93,7 @@ type _LammpsMetadata struct {
 	atomTypesCount int
 	bondsCount     int
 	bondTypesCount int
-	spaceDimention [3][2]float64
+	spaceDimention Space
 	atomTypes      map[string]_MiddleAtom
 	bondTypes      map[string]_MiddleBond
 	atoms          _Atoms
@@ -255,8 +268,8 @@ func readSpaceDimention(loader *LammpsLoader, line string, dimentionType Dimenti
 	if err != nil {
 		return err
 	}
-	loader.spaceDimention[int(dimentionType)][0] = lowerValue
-	loader.spaceDimention[int(dimentionType)][1] = upperValue
+	loader.spaceDimention[int(dimentionType)][DimentionLowerValue] = lowerValue
+	loader.spaceDimention[int(dimentionType)][DimentionUpperValue] = upperValue
 	return nil
 }
 
